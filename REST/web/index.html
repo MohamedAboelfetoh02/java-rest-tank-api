@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tank Manager</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>Tank Manager</h1>
+
+    <h2>Add or Modify Tank</h2>
+    <form id="tankForm">
+        Name: <input type="text" id="name"><br>
+        Country: <input type="text" id="country"><br>
+        Gun Caliber: <input type="number" step="0.1" id="gunCaliber"><br>
+        Front Armor: <input type="number" id="frontArmor"><br>
+        Speed: <input type="number" id="speed"><br>
+        Crew: <input type="number" id="crew"><br>
+        <button type="submit">Add/Update Tank</button>
+    </form>
+
+    <h2>All Tanks</h2>
+    <table border="1" id="tankTable">
+        <tr><th>Name</th><th>Country</th><th>Gun</th><th>Armor</th><th>Speed</th><th>Crew</th><th>Delete</th></tr>
+    </table>
+
+    <script>
+        const api = "webresources/tanks";
+
+        function refreshTable() {
+            fetch(api)
+                .then(res => res.json())
+                .then(data => {
+                    const table = document.getElementById("tankTable");
+                    table.innerHTML = '<tr><th>Name</th><th>Country</th><th>Gun</th><th>Armor</th><th>Speed</th><th>Crew</th><th>Delete</th></tr>';
+                    data.forEach(t => {
+                        const row = table.insertRow();
+                        row.innerHTML = `
+                            <td>${t.name}</td>
+                            <td>${t.country}</td>
+                            <td>${t.gunCaliber}</td>
+                            <td>${t.frontArmor}</td>
+                            <td>${t.speed}</td>
+                            <td>${t.crew}</td>
+                            <td><button onclick="deleteTank('${t.name}')">Delete</button></td>
+                        `;
+                    });
+                });
+        }
+
+        function deleteTank(name) {
+            fetch(api + '/' + name, { method: 'DELETE' }).then(refreshTable);
+        }
+
+        document.getElementById("tankForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const tank = {
+                name: document.getElementById("name").value,
+                country: document.getElementById("country").value,
+                gunCaliber: parseFloat(document.getElementById("gunCaliber").value),
+                frontArmor: parseInt(document.getElementById("frontArmor").value),
+                speed: parseInt(document.getElementById("speed").value),
+                crew: parseInt(document.getElementById("crew").value)
+            };
+            fetch(api, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(tank)
+            }).then(refreshTable);
+        });
+
+        refreshTable();
+    </script>
+</body>
+</html>
